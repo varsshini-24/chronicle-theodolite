@@ -1191,7 +1191,7 @@
     }
     if (state.level >= 2 && state.inkOpacity > 0) {
       const fadeRate = state.level === 2 || state.level === 5 ? .1 :
-        state.level === 7 ? .18 : state.level === 9 ? .035 : .008;
+        state.level === 7 ? .18 : state.level === 9 ? .035 : state.level === 10 ? .022 : .008;
       state.inkOpacity = Math.max(0, state.inkOpacity - delta * fadeRate);
     }
     if (state.level === 9) {

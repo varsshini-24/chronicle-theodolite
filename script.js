@@ -1181,7 +1181,17 @@
   });
 
   window.addEventListener("keydown", (event) => {
-    if (event.key.toLowerCase() === "r") loadLevel(state.level);
+    if (event.key.toLowerCase() === "r") {
+      loadLevel(state.level);
+      return;
+    }
+    if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && theodolites.length > 0) {
+      event.preventDefault();
+      activeTheodolite = activeTheodolite || theodolites[0];
+      activeTheodolite.angle += event.key === "ArrowLeft" ? -Math.PI / 180 : Math.PI / 180;
+      activeTheodolite.isLocked = false;
+      statusLine.textContent = "Fine aim adjusted by one degree.";
+    }
   });
   restartButton.addEventListener("click", () => loadLevel(state.level));
 

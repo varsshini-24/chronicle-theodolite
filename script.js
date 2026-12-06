@@ -51,7 +51,7 @@
   let activeTheodolite = null;
   let shakeRemaining = 0;
   let shakeStrength = 0;
-  const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement", "Fading Palimpsest", "Intersecting Beams"];
+  const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement", "Fading Palimpsest", "Intersecting Beams", "Synchronized Conveyors"];
   let fieldTitle = folioTitles[0];
 
   const grain = document.createElement("canvas");
@@ -299,7 +299,7 @@
     callouts.splice(0, callouts.length);
     shakeRemaining = 0;
     shakeStrength = 0;
-    const level = Math.max(1, Math.min(8, levelIndex));
+    const level = Math.max(1, Math.min(9, levelIndex));
     const layout = {
       instruments: [{ x: 300, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, radius: 34 }],
       seals: [{ x: 930, y: 475, radius: 38, active: true }],
@@ -361,6 +361,31 @@
         { x: 132, y: 487, radius: 12, vx: 72, vy: 0, baseSpeed: 72, spawnDelay: 5.4, state: "waiting" },
         { x: 132, y: 487, radius: 12, vx: 72, vy: 0, baseSpeed: 72, spawnDelay: 7.8, state: "waiting" }
       ];
+    }
+    if (level === 9) {
+      layout.instruments = [
+        { x: 300, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, radius: 34 },
+        { x: 790, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, requiresRelay: true, radius: 34 }
+      ];
+      layout.seals = [
+        { x: 650, y: 475, radius: 34, active: true, kind: "relay" },
+        { x: 1110, y: 475, radius: 38, active: true, kind: "target" }
+      ];
+      layout.prisms = [{ x: 650, y: 475, radius: 34, reflectAngle: 0, outputLength: 106 }];
+      layout.platforms = [
+        { x: 80, y: 500, width: 310, height: 150 },
+        { x: 650, y: 500, width: 140, height: 150 },
+        { x: 1065, y: 500, width: 145, height: 150 }
+      ];
+      layout.belts = [
+        { x: 315, y: 494, width: 120, height: 12, dir: 1, speed: 26 },
+        { x: 820, y: 494, width: 120, height: 12, dir: -1, speed: 26 }
+      ];
+      layout.marks = [
+        { x: 525, y: 466, radius: 28, baseRadius: 28, kind: "blot" },
+        { x: 930, y: 462, radius: 24, baseRadius: 24, kind: "blot" }
+      ];
+      layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 68, vy: 0, baseSpeed: 68, stun: 0, spawnDelay: 2, state: "waiting" }];
     }
     if (level === 8) {
       layout.instruments = [
@@ -448,7 +473,7 @@
     state.inkOpacity = 1;
     state.gameState = "playing";
     fieldTitle = folioTitles[level - 1];
-    document.querySelector("#folio-number").textContent = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][level - 1];
+    document.querySelector("#folio-number").textContent = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"][level - 1];
     document.querySelector("#folio-subtitle").textContent = fieldTitle;
     statusLine.textContent = `Folio ${level}: align the brass and guide the scribe.`;
     theodolites.splice(0, theodolites.length, ...layout.instruments);
@@ -468,9 +493,9 @@
 
   function completeLevel() {
     if (state.gameState !== "playing") return;
-    if (state.level === 8) {
+    if (state.level === 9) {
       state.gameState = "won";
-      statusLine.textContent = "Eight folios, one completed chronicle.";
+      statusLine.textContent = "Nine folios, one completed chronicle.";
       return;
     }
     state.gameState = "transition";

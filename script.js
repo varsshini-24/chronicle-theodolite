@@ -376,13 +376,13 @@
         { x: 1065, y: 500, width: 145, height: 150 }
       ];
       layout.belts = [
-        { x: 315, y: 494, width: 115, height: 12, dir: 1, speed: 30 },
-        { x: 900, y: 494, width: 105, height: 12, dir: -1, speed: 24 }
+        { x: 315, y: 494, width: 115, height: 12, dir: 1, speed: 24 },
+        { x: 900, y: 494, width: 105, height: 12, dir: -1, speed: 18 }
       ];
       layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 70, vy: 0, baseSpeed: 70, stun: 0, spawnDelay: 3, state: "waiting" }];
       layout.shutters = [
         { x: 500, y: 355, width: 14, height: 175, closed: true, toggleEvery: 1 },
-        { x: 975, y: 355, width: 14, height: 175, closed: true, toggleEvery: 3 }
+        { x: 975, y: 355, width: 14, height: 175, closed: false, toggleEvery: 3 }
       ];
     }
     if (level === 4) {
@@ -1065,9 +1065,14 @@
     activeTheodolite = instrument;
     state.activationCount++;
     state.gearRotation += Math.PI / 3;
+    let shuttersChanged = false;
     for (const shutter of shutters) {
-      if (shutter.toggleEvery === 1 || state.activationCount === 3) shutter.closed = !shutter.closed;
+      if (shutter.toggleEvery === 1 || state.activationCount === 3) {
+        shutter.closed = !shutter.closed;
+        shuttersChanged = true;
+      }
     }
+    if (shuttersChanged) addCallout("SHUTTERS TURN", instrument.x, instrument.y - 96, "#1D4E89");
     if (state.activationCount === 3) {
       state.activationCount = 0;
       for (const belt of conveyors) {

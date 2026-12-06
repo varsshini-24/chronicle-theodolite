@@ -327,10 +327,15 @@
     ctx.textAlign = "center";
     ctx.font = "600 30px 'Playfair Display', Georgia, serif";
     const heading = state.gameState === "transition" ? "A new folio turns" :
-      state.gameState === "won" ? "The chronicle is complete" : "The ink has swallowed the mark";
+      state.gameState === "won" ? (state.level === 10 ? "Chronicle Complete" : "The chronicle is complete") :
+      "The ink has swallowed the mark";
     ctx.fillText(heading, WIDTH / 2, 345);
     ctx.font = "14px 'DM Mono', monospace";
-    ctx.fillText(state.gameState === "failed" ? "Press R to try this folio again" : `Folio ${state.level} · ${fieldTitle}`, WIDTH / 2, 380);
+    const detail = state.gameState === "failed" ? "Press R to try this folio again" :
+      state.gameState === "won" && state.level === 10 ?
+        `${tokens.length} scribes delivered · Press R to replay the final folio` :
+        `Folio ${state.level} · ${fieldTitle}`;
+    ctx.fillText(detail, WIDTH / 2, 380);
     ctx.textAlign = "left";
   }
 
@@ -586,6 +591,8 @@
     if (state.level === 10) {
       state.gameState = "won";
       statusLine.textContent = "Ten folios, one completed chronicle.";
+      emitParticles(1110, 475, "#D4AF37", 56);
+      addCallout("THE CHRONICLE IS COMPLETE", 640, 250, "#8b6a2a");
       return;
     }
     state.gameState = "transition";
@@ -897,6 +904,14 @@
     ctx.save();
     ctx.translate(seal.x, seal.y);
     ctx.scale(pulse, pulse);
+    if (state.level === 10 && state.gameState === "won" && seal.kind === "target") {
+      ctx.shadowColor = "#D4AF37";
+      ctx.shadowBlur = 24;
+      ctx.fillStyle = "rgba(212,175,55,.24)";
+      ctx.beginPath();
+      ctx.arc(0, 0, seal.radius + 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.strokeStyle = seal.kind === "relay" && state.level === 3 ? "#1D4E89" : "#D4AF37";
     ctx.lineWidth = 3;
     for (let ring = 0; ring < 3; ring++) {

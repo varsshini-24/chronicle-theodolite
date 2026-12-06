@@ -634,6 +634,12 @@
     ctx.fillRect(-53, 5, 106, 7);
     ctx.fillStyle = "#39251e";
     ctx.fillRect(-53, 5, 106 * state.inkOpacity, 7);
+    if (state.level >= 7 && state.inkOpacity < .35) {
+      ctx.globalAlpha = .55 + (Math.sin(performance.now() / 90) + 1) * .22;
+      ctx.fillStyle = "#974129";
+      ctx.font = "bold 18px 'DM Mono', monospace";
+      ctx.fillText("!", 64, 10);
+    }
     ctx.restore();
   }
 
@@ -973,7 +979,7 @@
 
   function updateTokens(delta) {
     if (state.level >= 2 && state.inkOpacity > 0) {
-      const fadeRate = state.level === 2 || state.level === 5 ? .1 : .008;
+      const fadeRate = state.level === 2 || state.level === 5 ? .1 : state.level === 7 ? .18 : .008;
       state.inkOpacity = Math.max(0, state.inkOpacity - delta * fadeRate);
     }
     for (const token of tokens) {

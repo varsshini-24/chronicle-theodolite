@@ -790,6 +790,13 @@
     ctx.lineWidth = 2;
     ctx.strokeRect(4, -5, 28, 10);
     ctx.restore();
+    if (instrument.isLocked) {
+      ctx.strokeStyle = "rgba(212,175,55,.9)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(instrument.x, instrument.y, 43, 0, Math.PI * 2);
+      ctx.stroke();
+    }
     if (hovered || draggedTheodolite === instrument) {
       ctx.strokeStyle = "rgba(212,175,55,.62)";
       ctx.lineWidth = 1.5;
@@ -1143,6 +1150,7 @@
     if (draggedTheodolite) {
       if (pointerDown && Math.hypot(pointer.x - pointerDown.x, pointer.y - pointerDown.y) > 5) dragMoved = true;
       draggedTheodolite.angle = Math.atan2(pointer.y - draggedTheodolite.y, pointer.x - draggedTheodolite.x);
+      draggedTheodolite.isLocked = false;
     }
   });
   canvas.addEventListener("pointerdown", (event) => {
@@ -1204,6 +1212,11 @@
     drawInkwells(time);
     theodolites.forEach((instrument) => {
       const beam = raycast(instrument);
+      if (instrument.active && beam.bridge && beam.hit && !beam.obstacle && !beam.shutterObstacle && !beam.doodleHit) {
+        instrument.isLocked = true;
+      } else if (instrument.active && (!beam.bridge || beam.obstacle || beam.shutterObstacle || beam.doodleHit)) {
+        instrument.isLocked = false;
+      }
       drawBeam(beam, Boolean(beam.bridge || (instrument.active && (beam.obstacle || beam.doodleHit))));
       if (beam.reflected) drawBeam(beam.reflected, true);
       if (beam.obstacle) drawInkSmudge(beam.obstacle, time);

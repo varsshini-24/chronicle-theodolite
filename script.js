@@ -434,6 +434,10 @@
         { x: 555, y: 477, radius: 25, left: 475, right: 620, speed: 32, direction: -1, pause: 0, phase: 0, kind: "snail" },
         { x: 820, y: 420, radius: 25, left: 770, right: 890, speed: 26, direction: 1, pause: .4, phase: 2, kind: "dragon" }
       ];
+    } else if (level === 8) {
+      layout.doodles = [
+        { x: 800, y: 500, radius: 22, left: 730, right: 875, speed: 28, direction: -1, pause: 0, phase: 1, kind: "snail" }
+      ];
     } else {
       layout.doodles = [];
     }

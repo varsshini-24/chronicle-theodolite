@@ -428,8 +428,8 @@
       ];
       layout.inkBridges = [{ x: 790, y: 498, width: 285, height: 11 }];
       layout.marks = [
-        { x: 525, y: 466, radius: 28, baseRadius: 28, kind: "blot" },
-        { x: 930, y: 462, radius: 24, baseRadius: 24, kind: "blot" }
+        { x: 525, y: 410, radius: 28, baseRadius: 28, kind: "blot" },
+        { x: 930, y: 450, radius: 24, baseRadius: 24, kind: "blot" }
       ];
       layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 68, vy: 0, baseSpeed: 68, stun: 0, spawnDelay: 2, state: "waiting" }];
     }

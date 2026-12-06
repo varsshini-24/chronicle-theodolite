@@ -381,6 +381,7 @@
         { x: 315, y: 494, width: 120, height: 12, dir: 1, speed: 26 },
         { x: 820, y: 494, width: 120, height: 12, dir: -1, speed: 26 }
       ];
+      layout.inkBridges = [{ x: 790, y: 498, width: 285, height: 11 }];
       layout.marks = [
         { x: 525, y: 466, radius: 28, baseRadius: 28, kind: "blot" },
         { x: 930, y: 462, radius: 24, baseRadius: 24, kind: "blot" }
@@ -1100,7 +1101,8 @@
       return;
     }
     if (state.level >= 2 && state.inkOpacity > 0) {
-      const fadeRate = state.level === 2 || state.level === 5 ? .1 : state.level === 7 ? .18 : .008;
+      const fadeRate = state.level === 2 || state.level === 5 ? .1 :
+        state.level === 7 ? .18 : state.level === 9 ? .035 : .008;
       state.inkOpacity = Math.max(0, state.inkOpacity - delta * fadeRate);
     }
     if (state.level === 9) {

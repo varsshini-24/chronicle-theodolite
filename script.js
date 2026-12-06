@@ -985,6 +985,15 @@
   }
 
   function updateTokens(delta) {
+    for (const token of tokens) {
+      if (token.state !== "won" && token.x > 1150 && token.y > 440 && token.y < 510) {
+        token.state = "won";
+      }
+    }
+    if (tokens.length > 0 && tokens.every((token) => token.state === "won")) {
+      completeLevel();
+      return;
+    }
     if (state.level >= 2 && state.inkOpacity > 0) {
       const fadeRate = state.level === 2 || state.level === 5 ? .1 : state.level === 7 ? .18 : .008;
       state.inkOpacity = Math.max(0, state.inkOpacity - delta * fadeRate);

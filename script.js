@@ -669,6 +669,20 @@
     ctx.restore();
   }
 
+  function drawLevelHUD() {
+    if (state.level < 8) return;
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.font = "bold 11px 'DM Mono', monospace";
+    ctx.shadowColor = "rgba(244,235,208,.95)";
+    ctx.shadowBlur = 5;
+    ctx.fillStyle = "#2c1e16";
+    ctx.fillText(`FOLIO ${String(state.level).padStart(2, "0")} / 10`, 640, 101);
+    ctx.fillStyle = "#6e5126";
+    ctx.fillText(`MOVES TO REVERSAL  ${3 - state.activationCount}`, 640, 120);
+    ctx.restore();
+  }
+
   function drawMilestone() {
     if (state.level !== 5 || state.gameState !== "won") return;
     ctx.save();
@@ -1315,6 +1329,7 @@
     drawMovePreview();
     tokens.forEach((token) => drawToken(token, time));
     drawEscapement();
+    drawLevelHUD();
     drawInkGauge();
     drawMilestone();
     drawCallouts(time);

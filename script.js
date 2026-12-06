@@ -44,6 +44,7 @@
   const shutters = [];
   const palimpsest = [];
   const callouts = [];
+  const particles = [];
   let draggedTheodolite = null;
   let pointerDown = null;
   let dragMoved = false;
@@ -51,6 +52,7 @@
   let activeTheodolite = null;
   let shakeRemaining = 0;
   let shakeStrength = 0;
+  let lastDustSpawn = 0;
   const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement", "Fading Palimpsest", "Intersecting Beams", "Synchronized Conveyors"];
   let fieldTitle = folioTitles[0];
 
@@ -83,6 +85,47 @@
     ctx.strokeStyle = "rgba(44,30,22,.12)";
     ctx.lineWidth = 1;
     ctx.strokeRect(34, 32, WIDTH - 68, HEIGHT - 64);
+  }
+
+  function emitParticles(x, y, color, count) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 16 + Math.random() * 52;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life: .45 + Math.random() * .35,
+        duration: .8,
+        size: 1.5 + Math.random() * 2.5,
+        color
+      });
+    }
+    if (particles.length > 180) particles.splice(0, particles.length - 180);
+  }
+
+  function updateParticles(delta) {
+    for (const particle of particles) {
+      particle.life -= delta;
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
+      particle.vy += 36 * delta;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      if (particles[i].life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function drawParticles() {
+    for (const particle of particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, particle.life / particle.duration);
+      ctx.fillStyle = particle.color;
+      ctx.beginPath();
+      ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   function drawInkwells(time) {
@@ -297,6 +340,8 @@
     pointerDown = null;
     dragMoved = false;
     callouts.splice(0, callouts.length);
+    particles.splice(0, particles.length);
+    lastDustSpawn = 0;
     shakeRemaining = 0;
     shakeStrength = 0;
     const level = Math.max(1, Math.min(9, levelIndex));
@@ -1169,6 +1214,7 @@
           token.vx = Math.max(40, token.vx * .6);
           token.stun = 1.1;
           token.state = "falling";
+          emitParticles(marginaliaHit.x, marginaliaHit.y, "#39251e", 8);
         }
         const doodle = doodles.find((creature) =>
           Math.hypot(token.x - creature.x, token.y - doodleY(creature)) < token.radius + (creature.radius || 18)
@@ -1178,6 +1224,7 @@
           token.vx = Math.max(48, token.vx * .65);
           token.stun = 1.25;
           token.state = "falling";
+          emitParticles(doodle.x, doodleY(doodle), "#39251e", 8);
         }
       }
 
@@ -1330,6 +1377,7 @@
     const delta = Math.min((now - lastFrame) / 1000 || 0, 0.04);
     lastFrame = now;
     updateEffects(delta);
+    updateParticles(delta);
     if (state.gameState === "playing") {
       updateTokens(delta);
       updateDoodles(delta);
@@ -1359,6 +1407,16 @@
         instrument.isLocked = false;
       }
       drawBeam(beam, Boolean(beam.bridge || (instrument.active && (beam.obstacle || beam.doodleHit))));
+      if (beam.bridge && time - lastDustSpawn > 70) {
+        const distance = Math.random();
+        emitParticles(
+          beam.bridge.x1 + (beam.bridge.x2 - beam.bridge.x1) * distance,
+          beam.bridge.y1 + (beam.bridge.y2 - beam.bridge.y1) * distance,
+          "#D4AF37",
+          1
+        );
+        lastDustSpawn = time;
+      }
       if (beam.bridge) activeBeams.push(beam.bridge);
       if (beam.reflected) {
         drawBeam(beam.reflected, true);
@@ -1368,6 +1426,7 @@
       if (beam.doodleHit) drawDoodleFlare(beam.doodleHit, time);
     });
     drawBeamCrossings(activeBeams, time);
+    drawParticles();
     astrolabes.forEach((seal) => drawAstrolabe(seal, time));
     prisms.forEach(drawPrism);
     theodolites.forEach(drawTheodolite);

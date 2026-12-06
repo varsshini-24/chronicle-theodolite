@@ -1001,6 +1001,42 @@
     return Math.hypot(px - (segment.x1 + t * dx), py - (segment.y1 + t * dy));
   }
 
+  function segmentIntersection(first, second) {
+    const rX = first.x2 - first.x1;
+    const rY = first.y2 - first.y1;
+    const sX = second.x2 - second.x1;
+    const sY = second.y2 - second.y1;
+    const denominator = rX * sY - rY * sX;
+    if (Math.abs(denominator) < 1e-8) return null;
+    const qX = second.x1 - first.x1;
+    const qY = second.y1 - first.y1;
+    const alongFirst = (qX * sY - qY * sX) / denominator;
+    const alongSecond = (qX * rY - qY * rX) / denominator;
+    if (alongFirst < 0 || alongFirst > 1 || alongSecond < 0 || alongSecond > 1) return null;
+    return { x: first.x1 + alongFirst * rX, y: first.y1 + alongFirst * rY };
+  }
+
+  function drawBeamCrossings(beams, time) {
+    for (let first = 0; first < beams.length; first++) {
+      for (let second = first + 1; second < beams.length; second++) {
+        const crossing = segmentIntersection(beams[first], beams[second]);
+        if (!crossing) continue;
+        const pulse = 4 + Math.sin(time / 55) * 1.5;
+        ctx.save();
+        ctx.strokeStyle = "#fff0a8";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(crossing.x, crossing.y, pulse, 0, Math.PI * 2);
+        ctx.moveTo(crossing.x - 8, crossing.y);
+        ctx.lineTo(crossing.x + 8, crossing.y);
+        ctx.moveTo(crossing.x, crossing.y - 8);
+        ctx.lineTo(crossing.x, crossing.y + 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
   function isAdjacent(instrument, belt) {
     const horizontalGap = Math.max(belt.x - instrument.x, instrument.x - (belt.x + belt.width), 0);
     return horizontalGap < 250 && Math.abs(instrument.y - belt.y) < 150;
@@ -1251,6 +1287,7 @@
     drawInkPlatforms(time);
     drawDoodles(time);
     drawInkwells(time);
+    const activeBeams = [];
     theodolites.forEach((instrument) => {
       const beam = raycast(instrument);
       if (instrument.active && beam.bridge && beam.hit && !beam.obstacle && !beam.shutterObstacle && !beam.doodleHit) {
@@ -1259,10 +1296,15 @@
         instrument.isLocked = false;
       }
       drawBeam(beam, Boolean(beam.bridge || (instrument.active && (beam.obstacle || beam.doodleHit))));
-      if (beam.reflected) drawBeam(beam.reflected, true);
+      if (beam.bridge) activeBeams.push(beam.bridge);
+      if (beam.reflected) {
+        drawBeam(beam.reflected, true);
+        activeBeams.push(beam.reflected);
+      }
       if (beam.obstacle) drawInkSmudge(beam.obstacle, time);
       if (beam.doodleHit) drawDoodleFlare(beam.doodleHit, time);
     });
+    drawBeamCrossings(activeBeams, time);
     astrolabes.forEach((seal) => drawAstrolabe(seal, time));
     prisms.forEach(drawPrism);
     theodolites.forEach(drawTheodolite);

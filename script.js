@@ -380,6 +380,10 @@
         { x: 900, y: 494, width: 105, height: 12, dir: -1, speed: 24 }
       ];
       layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 70, vy: 0, baseSpeed: 70, stun: 0, spawnDelay: 3, state: "waiting" }];
+      layout.shutters = [
+        { x: 500, y: 355, width: 14, height: 175, closed: true, toggleEvery: 1 },
+        { x: 975, y: 355, width: 14, height: 175, closed: true, toggleEvery: 3 }
+      ];
     }
     if (level === 4) {
       layout.doodles = [
@@ -470,6 +474,25 @@
     ctx.textAlign = "center";
     ctx.fillText("✦", 1160, 487);
     ctx.textAlign = "left";
+  }
+
+  function drawShutters() {
+    for (const shutter of shutters) {
+      ctx.save();
+      ctx.fillStyle = shutter.closed ? "rgba(57,37,30,.88)" : "rgba(212,175,55,.2)";
+      ctx.strokeStyle = shutter.closed ? "#39251e" : "#8b6a2a";
+      ctx.lineWidth = 2;
+      ctx.fillRect(shutter.x, shutter.y, shutter.width, shutter.height);
+      ctx.strokeRect(shutter.x, shutter.y, shutter.width, shutter.height);
+      const step = 18;
+      for (let y = shutter.y + 8; y < shutter.y + shutter.height; y += step) {
+        ctx.beginPath();
+        ctx.moveTo(shutter.x + 2, y);
+        ctx.lineTo(shutter.x + shutter.width - 2, y + 8);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   }
 
   function drawConveyors(time) {
@@ -780,10 +803,23 @@
         }
       }
     }
+    let shutterObstacle = null;
+    for (const shutter of shutters) {
+      if (!shutter.closed) continue;
+      const distance = rayRectEntry(origin, dx, dy, length, shutter);
+      if (distance !== null && (!shutterObstacle || distance < shutterObstacle.distance)) {
+        shutterObstacle = {
+          x: origin.x + dx * distance,
+          y: origin.y + dy * distance,
+          distance
+        };
+      }
+    }
     const inkBlocked = obstacle && (!hit || obstacle.distance < hit.distance);
-    const blocked = Boolean(inkBlocked);
+    const shutterBlocked = shutterObstacle && (!hit || shutterObstacle.distance < hit.distance);
+    const blocked = Boolean(inkBlocked || shutterBlocked);
     const doodleHit = doodleObstacle && (!hit || doodleObstacle.distance < hit.distance) ? doodleObstacle : null;
-    const distance = inkBlocked ? obstacle.distance : hit ? hit.distance : length;
+    const distance = inkBlocked ? obstacle.distance : shutterBlocked ? shutterObstacle.distance : hit ? hit.distance : length;
     let reflected = null;
     if (!blocked && hit && hit.prism && instrument.active) {
       const prism = hit.prism;
@@ -805,6 +841,7 @@
       x2: origin.x + dx * distance, y2: origin.y + dy * distance,
       hit: blocked ? null : hit,
       obstacle: inkBlocked ? obstacle : null,
+      shutterObstacle: shutterBlocked ? shutterObstacle : null,
       doodleHit,
       reflected,
       bridge: instrument.active && (hit || blocked) && relayFed ? {
@@ -812,6 +849,26 @@
         x2: origin.x + dx * distance, y2: origin.y + dy * distance
       } : null
     };
+  }
+
+  function rayRectEntry(origin, dx, dy, length, rect) {
+    let near = 0;
+    let far = length;
+    for (const [position, direction, min, max] of [
+      [origin.x, dx, rect.x, rect.x + rect.width],
+      [origin.y, dy, rect.y, rect.y + rect.height]
+    ]) {
+      if (Math.abs(direction) < 1e-8) {
+        if (position < min || position > max) return null;
+        continue;
+      }
+      const first = (min - position) / direction;
+      const second = (max - position) / direction;
+      near = Math.max(near, Math.min(first, second));
+      far = Math.min(far, Math.max(first, second));
+      if (near > far) return null;
+    }
+    return near >= 0 && near <= length ? near : null;
   }
 
   function drawBeam(beam, active) {
@@ -1002,6 +1059,9 @@
     activeTheodolite = instrument;
     state.activationCount++;
     state.gearRotation += Math.PI / 3;
+    for (const shutter of shutters) {
+      if (shutter.toggleEvery === 1 || state.activationCount === 3) shutter.closed = !shutter.closed;
+    }
     if (state.activationCount === 3) {
       state.activationCount = 0;
       for (const belt of conveyors) {
@@ -1078,6 +1138,7 @@
       ctx.translate(Math.sin(now * .11) * shakeStrength, Math.cos(now * .14) * shakeStrength);
     }
     drawStage();
+    drawShutters();
     const time = performance.now();
     drawConveyors(time);
     drawMarginalia();

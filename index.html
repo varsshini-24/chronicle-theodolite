@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2c1e16">
+    <meta name="description" content="A parchment-bound puzzle of brass scopes, wandering ink, and bridges of light.">
+    <title>Chronicle Theodolite — G1107</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="folio">
+      <header class="masthead">
+        <div>
+          <p class="eyebrow">The Scribe's Field Manual · G1107</p>
+          <h1>Chronicle <em>Theodolite</em></h1>
+        </div>
+        <p class="edition">Folio <span id="folio-number">I</span><br><span id="folio-subtitle">The Split Vellum</span></p>
+      </header>
+      <section class="game-frame" aria-label="Chronicle Theodolite game">
+        <canvas id="game" width="1280" height="720" aria-label="Game board. Use the mouse to aim brass theodolites."></canvas>
+        <div class="game-caption">
+          <span id="status-line" aria-live="polite">A quiet page awaits its first mark.</span>
+          <span>Drag to aim &amp; activate · Click to notch/toggle · R to restart</span>
+          <button id="restart" type="button" aria-label="Restart current folio">Restart folio ↻</button>
+        </div>
+      </section>
+      <footer class="colophon">
+        <span>Drawn by brass · bound in vellum</span>
+        <span>One careful measure at a time</span>
+      </footer>
+    </main>
+    <script src="script.js"></script>
+  </body>
+</html>

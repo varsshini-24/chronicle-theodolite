@@ -7,6 +7,9 @@
   const ctx = canvas.getContext("2d");
   const statusLine = document.querySelector("#status-line");
   const restartButton = document.querySelector("#restart");
+  const levelSelect = document.querySelector("#level-select");
+  const levelSelectToggle = document.querySelector("#level-select-toggle");
+  const PROGRESS_KEY = "chronicle-theodolite-progress-v1";
   const state = {
     level: 1,
     activationCount: 0,
@@ -55,6 +58,7 @@
   let lastDustSpawn = 0;
   const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement", "Fading Palimpsest", "Intersecting Beams", "Synchronized Conveyors", "Grand Colophon"];
   let fieldTitle = folioTitles[0];
+  const progress = loadProgress();
 
   const grain = document.createElement("canvas");
   grain.width = 256;
@@ -339,6 +343,59 @@
     ctx.textAlign = "left";
   }
 
+  function loadProgress() {
+    try {
+      const saved = window.localStorage.getItem(PROGRESS_KEY);
+      if (!saved) return { highestUnlocked: 1, clearedLevels: [] };
+      const parsed = JSON.parse(saved);
+      if (!parsed || !Number.isInteger(parsed.highestUnlocked) || !Array.isArray(parsed.clearedLevels)) {
+        throw new Error("Saved folio progress has an invalid shape.");
+      }
+      return {
+        highestUnlocked: Math.max(1, Math.min(10, parsed.highestUnlocked)),
+        clearedLevels: parsed.clearedLevels.filter((level) => Number.isInteger(level) && level >= 1 && level <= 10)
+      };
+    } catch (error) {
+      console.error("Could not load Chronicle Theodolite progress.", error);
+      return { highestUnlocked: 1, clearedLevels: [] };
+    }
+  }
+
+  function saveProgress() {
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch (error) {
+      console.error("Could not save Chronicle Theodolite progress.", error);
+    }
+  }
+
+  function renderLevelSelector() {
+    levelSelect.replaceChildren();
+    for (let level = 1; level <= 10; level++) {
+      const button = document.createElement("button");
+      const number = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"][level - 1];
+      const cleared = progress.clearedLevels.includes(level);
+      button.type = "button";
+      button.disabled = level > progress.highestUnlocked;
+      button.textContent = `Folio ${number}${cleared ? " · CLEARED" : ""}`;
+      button.setAttribute("aria-label", `${folioTitles[level - 1]}${cleared ? ", cleared" : ""}`);
+      if (level === state.level) button.setAttribute("aria-current", "page");
+      button.addEventListener("click", () => {
+        loadLevel(level);
+        levelSelect.hidden = true;
+        levelSelectToggle.setAttribute("aria-expanded", "false");
+      });
+      levelSelect.append(button);
+    }
+  }
+
+  function recordLevelClear() {
+    if (!progress.clearedLevels.includes(state.level)) progress.clearedLevels.push(state.level);
+    progress.highestUnlocked = Math.max(progress.highestUnlocked, Math.min(10, state.level + 1));
+    saveProgress();
+    renderLevelSelector();
+  }
+
   function loadLevel(levelIndex) {
     window.clearTimeout(transitionTimer);
     draggedTheodolite = null;
@@ -584,10 +641,12 @@
     shutters.splice(0, shutters.length, ...layout.shutters);
     palimpsest.splice(0, palimpsest.length, ...layout.ghostStrokes);
     activeTheodolite = theodolites[0] || null;
+    renderLevelSelector();
   }
 
   function completeLevel() {
     if (state.gameState !== "playing") return;
+    recordLevelClear();
     if (state.level === 10) {
       state.gameState = "won";
       statusLine.textContent = "Ten folios, one completed chronicle.";
@@ -1430,6 +1489,10 @@
     }
   });
   restartButton.addEventListener("click", () => loadLevel(state.level));
+  levelSelectToggle.addEventListener("click", () => {
+    levelSelect.hidden = !levelSelect.hidden;
+    levelSelectToggle.setAttribute("aria-expanded", String(!levelSelect.hidden));
+  });
 
   let lastFrame = 0;
   function render(now = 0) {
@@ -1502,6 +1565,7 @@
   }
 
   loadLevel(1);
+  renderLevelSelector();
   window.chronicle = { state, theodolites, astrolabes, tokens, conveyors, prisms, doodles, inkwells, isAdjacent, loadLevel };
   render();
 })();

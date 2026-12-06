@@ -69,6 +69,26 @@ canvas {
   letter-spacing: .04em;
 }
 
+.game-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-select {
+  padding: 10px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+  border-top: 1px solid rgba(44,30,22,.35);
+  background: rgba(235,222,190,.78);
+}
+
+.level-select[hidden] { display: none; }
+.level-select button { min-height: 34px; font-size: 10px; }
+.level-select button:disabled { opacity: .42; cursor: not-allowed; }
+.level-select button[aria-current="page"] { border-color: #8b6a2a; background: #e2c36d; }
+
 #status-line { font-weight: 500; }
 button {
   border: 1px solid rgba(44,30,22,.55);
@@ -88,5 +108,7 @@ button:hover, button:focus-visible { background: #d4af37; outline: 2px solid rgb
   .masthead { align-items: start; }
   .edition { font-size: 9px; }
   .game-caption { align-items: start; flex-direction: column; min-height: 52px; }
+  .game-actions { flex-wrap: wrap; }
+  .level-select { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .colophon span:last-child { text-align: right; }
 }

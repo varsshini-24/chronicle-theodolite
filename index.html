@@ -21,9 +21,13 @@
         <canvas id="game" width="1280" height="720" aria-label="Game board. Use the mouse to aim brass theodolites."></canvas>
         <div class="game-caption">
           <span id="status-line" aria-live="polite">A quiet page awaits its first mark.</span>
-          <span>Drag to aim &amp; activate · Click to notch/toggle · R to restart</span>
-          <button id="restart" type="button" aria-label="Restart current folio">Restart folio ↻</button>
+          <span>Drag to aim · ←/→ fine aim · Click to activate · R to restart</span>
+          <div class="game-actions">
+            <button id="restart" type="button" aria-label="Restart current folio">Restart folio ↻</button>
+            <button id="level-select-toggle" type="button" aria-expanded="false" aria-controls="level-select">Choose folio ▾</button>
+          </div>
         </div>
+        <nav id="level-select" class="level-select" aria-label="Unlocked folios" hidden></nav>
       </section>
       <footer class="colophon">
         <span>Drawn by brass · bound in vellum</span>

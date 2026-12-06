@@ -556,10 +556,10 @@
         { x: 1065, y: 500, width: 145, height: 150 }
       ];
       layout.belts = [
-        { x: 315, y: 494, width: 115, height: 12, dir: 1, speed: 25 },
-        { x: 785, y: 494, width: 105, height: 12, dir: -1, speed: 22 }
+        { x: 315, y: 494, width: 115, height: 12, dir: 1, speed: 20 },
+        { x: 785, y: 494, width: 105, height: 12, dir: -1, speed: 18 }
       ];
-      layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 68, vy: 0, baseSpeed: 68, stun: 0, spawnDelay: 2, state: "waiting" }];
+      layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 68, vy: 0, baseSpeed: 68, stun: 0, spawnDelay: 2.4, state: "waiting" }];
     }
     if (level === 6) {
       layout.instruments = [
@@ -613,7 +613,7 @@
       ];
     } else if (level === 8) {
       layout.doodles = [
-        { x: 800, y: 500, radius: 22, left: 730, right: 875, speed: 28, direction: -1, pause: 0, phase: 1, kind: "snail" }
+        { x: 800, y: 500, radius: 22, left: 750, right: 850, speed: 22, direction: -1, pause: 0, phase: 1, kind: "snail" }
       ];
     } else if (!layout.doodles) {
       layout.doodles = [];

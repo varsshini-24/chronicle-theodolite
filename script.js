@@ -951,6 +951,7 @@
       token.x += token.vx * delta;
       token.y += token.vy * delta;
       token.state = "falling";
+      token.support = null;
       let supported = false;
       let desiredSpeed = token.baseSpeed || 72;
 
@@ -959,6 +960,7 @@
           token.y = platform.y - token.radius;
           token.vy = 0;
           token.state = "walking";
+          token.support = "platform";
           supported = true;
         }
       }
@@ -968,6 +970,7 @@
           token.y = belt.y - token.radius;
           token.vy = 0;
           token.state = "walking";
+          token.support = "conveyor";
           supported = true;
           desiredSpeed = (token.baseSpeed || 72) + belt.dir * belt.speed;
         }
@@ -978,6 +981,7 @@
             token.y = platform.y - token.radius;
             token.vy = 0;
             token.state = "walking";
+            token.support = "ink";
             supported = true;
           }
         }
@@ -1007,6 +1011,8 @@
             token.y = surfaceY - token.radius;
             token.vy = 0;
             token.state = "walking";
+            token.support = "viaduct";
+            token.vx += ((token.baseSpeed || 72) - token.vx) * Math.min(1, delta * 6);
           }
         }
       }

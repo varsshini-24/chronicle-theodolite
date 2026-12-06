@@ -858,9 +858,9 @@
     ctx.shadowColor = "rgba(244,235,208,.95)";
     ctx.shadowBlur = 5;
     ctx.fillStyle = "#2c1e16";
-    ctx.fillText(`FOLIO ${String(state.level).padStart(2, "0")} / 10`, 640, 101);
+    ctx.fillText(`FOLIO ${String(state.level).padStart(2, "0")} / 10`, 640, 151);
     ctx.fillStyle = "#6e5126";
-    ctx.fillText(`MOVES TO REVERSAL  ${3 - state.activationCount}`, 640, 120);
+    ctx.fillText(`MOVES TO REVERSAL  ${3 - state.activationCount}`, 640, 170);
     ctx.restore();
   }
 
@@ -1098,9 +1098,11 @@
     }
     const inkBlocked = obstacle && (!hit || obstacle.distance < hit.distance);
     const shutterBlocked = shutterObstacle && (!hit || shutterObstacle.distance < hit.distance);
-    const blocked = Boolean(inkBlocked || shutterBlocked);
     const doodleHit = doodleObstacle && (!hit || doodleObstacle.distance < hit.distance) ? doodleObstacle : null;
-    const distance = inkBlocked ? obstacle.distance : shutterBlocked ? shutterObstacle.distance : hit ? hit.distance : length;
+    const doodleBlocked = Boolean(doodleHit);
+    const blocked = Boolean(inkBlocked || shutterBlocked || doodleBlocked);
+    const distance = inkBlocked ? obstacle.distance :
+      shutterBlocked ? shutterObstacle.distance : doodleBlocked ? doodleHit.distance : hit ? hit.distance : length;
     let reflected = null;
     if (!blocked && hit && hit.prism && instrument.active) {
       const prism = hit.prism;
@@ -1125,7 +1127,7 @@
       shutterObstacle: shutterBlocked ? shutterObstacle : null,
       doodleHit,
       reflected,
-      bridge: instrument.active && (hit || blocked) && relayFed ? {
+      bridge: instrument.active && (hit || inkBlocked || shutterBlocked) && !doodleBlocked && relayFed ? {
         x1: origin.x, y1: origin.y,
         x2: origin.x + dx * distance, y2: origin.y + dy * distance
       } : null
@@ -1566,6 +1568,9 @@
 
   loadLevel(1);
   renderLevelSelector();
-  window.chronicle = { state, theodolites, astrolabes, tokens, conveyors, prisms, doodles, inkwells, isAdjacent, loadLevel };
+  window.chronicle = {
+    state, theodolites, astrolabes, tokens, conveyors, prisms, doodles, inkwells,
+    isAdjacent, circleRectCollision, raycast, loadLevel
+  };
   render();
 })();

@@ -11,7 +11,8 @@
     level: 1,
     activationCount: 0,
     gameState: "playing",
-    inkOpacity: 1
+    inkOpacity: 1,
+    gearRotation: 0
   };
   const theodolites = [
     { x: 300, y: 475, angle: -0.24, isLocked: false, active: false, radius: 34 }
@@ -368,6 +369,7 @@
     if (!layout.inkwells) layout.inkwells = [];
     state.level = level;
     state.activationCount = 0;
+    state.gearRotation = 0;
     state.inkOpacity = 1;
     state.gameState = "playing";
     fieldTitle = folioTitles[level - 1];
@@ -590,6 +592,24 @@
       ctx.strokeStyle = "#8b6a2a";
       ctx.stroke();
     }
+    ctx.save();
+    ctx.translate(70, 0);
+    ctx.rotate(state.gearRotation);
+    ctx.strokeStyle = "#8b6a2a";
+    ctx.fillStyle = "rgba(212,175,55,.24)";
+    ctx.lineWidth = 2;
+    for (let tooth = 0; tooth < 8; tooth++) {
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3, -17, 6, 8);
+    }
+    ctx.beginPath();
+    ctx.arc(0, 0, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 4, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
     ctx.restore();
   }
 
@@ -957,6 +977,7 @@
     instrument.active = toggle ? !instrument.active : true;
     activeTheodolite = instrument;
     state.activationCount++;
+    state.gearRotation += Math.PI / 3;
     if (state.activationCount === 3) {
       state.activationCount = 0;
       for (const belt of conveyors) {

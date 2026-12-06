@@ -42,6 +42,7 @@
   const doodles = [];
   const inkwells = [];
   const shutters = [];
+  const palimpsest = [];
   const callouts = [];
   let draggedTheodolite = null;
   let pointerDown = null;
@@ -50,7 +51,7 @@
   let activeTheodolite = null;
   let shakeRemaining = 0;
   let shakeStrength = 0;
-  const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement"];
+  const folioTitles = ["The Split Vellum", "Margin Ink", "Twin Scopes", "Roaming Marginalia", "Cross-Chasm Viaducts", "Clockwork Escapement", "Fading Palimpsest"];
   let fieldTitle = folioTitles[0];
 
   const grain = document.createElement("canvas");
@@ -298,7 +299,7 @@
     callouts.splice(0, callouts.length);
     shakeRemaining = 0;
     shakeStrength = 0;
-    const level = Math.max(1, Math.min(6, levelIndex));
+    const level = Math.max(1, Math.min(7, levelIndex));
     const layout = {
       instruments: [{ x: 300, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, radius: 34 }],
       seals: [{ x: 930, y: 475, radius: 38, active: true }],
@@ -310,6 +311,7 @@
     };
     layout.prisms = [];
     layout.shutters = [];
+    layout.ghostStrokes = [];
     if (level === 3) {
       layout.instruments = [
         { x: 300, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, radius: 34 },
@@ -385,6 +387,26 @@
         { x: 975, y: 355, width: 14, height: 175, closed: false, toggleEvery: 3 }
       ];
     }
+    if (level === 7) {
+      layout.instruments = [
+        { x: 300, y: 475, angle: -Math.PI / 12, isLocked: false, active: false, radius: 34 }
+      ];
+      layout.seals = [{ x: 1110, y: 475, radius: 38, active: true, kind: "target" }];
+      layout.platforms = [
+        { x: 80, y: 500, width: 310, height: 150 },
+        { x: 760, y: 500, width: 150, height: 150 },
+        { x: 1065, y: 500, width: 145, height: 150 }
+      ];
+      layout.belts = [{ x: 315, y: 494, width: 115, height: 12, dir: 1, speed: 20 }];
+      layout.marks = [{ x: 720, y: 474, radius: 26, kind: "blot" }];
+      layout.inkBridges = [{ x: 560, y: 498, width: 200, height: 11 }];
+      layout.tokens = [{ x: 132, y: 487, radius: 12, vx: 68, vy: 0, baseSpeed: 68, stun: 0, spawnDelay: 2, state: "waiting" }];
+      layout.ghostStrokes = [
+        { x1: 390, y1: 480, x2: 715, y2: 410 },
+        { x1: 420, y1: 435, x2: 735, y2: 465 },
+        { x1: 810, y1: 390, x2: 1060, y2: 455 }
+      ];
+    }
     if (level === 4) {
       layout.doodles = [
         { x: 555, y: 477, radius: 25, left: 475, right: 620, speed: 32, direction: -1, pause: 0, phase: 0, kind: "snail" },
@@ -400,7 +422,7 @@
     state.inkOpacity = 1;
     state.gameState = "playing";
     fieldTitle = folioTitles[level - 1];
-    document.querySelector("#folio-number").textContent = ["I", "II", "III", "IV", "V", "VI"][level - 1];
+    document.querySelector("#folio-number").textContent = ["I", "II", "III", "IV", "V", "VI", "VII"][level - 1];
     document.querySelector("#folio-subtitle").textContent = fieldTitle;
     statusLine.textContent = `Folio ${level}: align the brass and guide the scribe.`;
     theodolites.splice(0, theodolites.length, ...layout.instruments);
@@ -414,14 +436,15 @@
     doodles.splice(0, doodles.length, ...layout.doodles);
     inkwells.splice(0, inkwells.length, ...layout.inkwells);
     shutters.splice(0, shutters.length, ...layout.shutters);
+    palimpsest.splice(0, palimpsest.length, ...layout.ghostStrokes);
     activeTheodolite = theodolites[0] || null;
   }
 
   function completeLevel() {
     if (state.gameState !== "playing") return;
-    if (state.level === 6) {
+    if (state.level === 7) {
       state.gameState = "won";
-      statusLine.textContent = "Six folios, one completed chronicle.";
+      statusLine.textContent = "Seven folios, one completed chronicle.";
       return;
     }
     state.gameState = "transition";
@@ -474,6 +497,22 @@
     ctx.textAlign = "center";
     ctx.fillText("✦", 1160, 487);
     ctx.textAlign = "left";
+  }
+
+  function drawPalimpsest() {
+    if (state.level !== 7) return;
+    ctx.save();
+    ctx.strokeStyle = "rgba(91,67,92,.12)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 8]);
+    for (const stroke of palimpsest) {
+      ctx.beginPath();
+      ctx.moveTo(stroke.x1, stroke.y1);
+      ctx.lineTo(stroke.x2, stroke.y2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
   }
 
   function drawShutters() {
@@ -1144,6 +1183,7 @@
     }
     updateConveyors(delta);
     drawTitlePage();
+    drawPalimpsest();
     ctx.save();
     if (shakeRemaining > 0) {
       ctx.translate(Math.sin(now * .11) * shakeStrength, Math.cos(now * .14) * shakeStrength);

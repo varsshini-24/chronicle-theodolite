@@ -898,7 +898,7 @@
         const vy = mark.y - origin.y;
         const along = vx * dx + vy * dy;
         const across = Math.abs(vx * dy - vy * dx);
-        const radius = mark.radius * state.inkOpacity;
+        const radius = marginaliaRadius(mark);
         if (along > 0 && along < length && across < radius) {
           const entry = along - Math.sqrt(radius * radius - across * across);
           if (entry > 0 && (!obstacle || entry < obstacle.distance)) {
@@ -966,6 +966,10 @@
         x2: origin.x + dx * distance, y2: origin.y + dy * distance
       } : null
     };
+  }
+
+  function marginaliaRadius(mark) {
+    return state.level === 9 ? mark.radius : mark.radius * state.inkOpacity;
   }
 
   function rayRectEntry(origin, dx, dy, length, rect) {
@@ -1099,6 +1103,11 @@
       const fadeRate = state.level === 2 || state.level === 5 ? .1 : state.level === 7 ? .18 : .008;
       state.inkOpacity = Math.max(0, state.inkOpacity - delta * fadeRate);
     }
+    if (state.level === 9) {
+      for (const mark of marginalia) {
+        mark.radius = mark.baseRadius * (1 + (1 - state.inkOpacity) * .45);
+      }
+    }
     for (const token of tokens) {
       if (token.state === "waiting") {
         token.spawnDelay -= delta;
@@ -1150,6 +1159,15 @@
       }
       if (supported) token.vx += (desiredSpeed - token.vx) * Math.min(1, delta * 8);
       if (token.stun === 0) {
+        const marginaliaHit = marginalia.find((mark) =>
+          state.inkOpacity > 0 && Math.hypot(token.x - mark.x, token.y - mark.y) < token.radius + marginaliaRadius(mark)
+        );
+        if (marginaliaHit) {
+          token.vy = -80;
+          token.vx = Math.max(40, token.vx * .6);
+          token.stun = 1.1;
+          token.state = "falling";
+        }
         const doodle = doodles.find((creature) =>
           Math.hypot(token.x - creature.x, token.y - doodleY(creature)) < token.radius + (creature.radius || 18)
         );
